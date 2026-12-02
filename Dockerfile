@@ -1,20 +1,13 @@
-# syntax=docker/dockerfile:1
+FROM python:3.12-slim
 
-FROM python:3.10-alpine3.15
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1
 
-LABEL MAINTAINER "Prashant Shahi <me@prashantshahi.dev>"
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install --upgrade pip
+COPY . .
 
-RUN adduser -D appuser
-USER appuser
-WORKDIR /home/appuser
+EXPOSE 5000
 
-ENV PATH="/home/appuser/.local/bin:${PATH}"
-
-COPY --chown=appuser:appuser requirements.txt requirements.txt
-RUN pip install --user -r requirements.txt
-
-COPY --chown=appuser:appuser . .
-
-CMD ["python", "-m", "flask", "run", "--host=0.0.0.0"]
+CMD ["python", "app.py"]
